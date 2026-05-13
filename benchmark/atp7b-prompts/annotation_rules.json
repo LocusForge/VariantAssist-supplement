@@ -1,0 +1,400 @@
+{
+    "_meta": {
+        "name": "extended",
+        "description": "Extended rule set: everything from strict + AI/aggregator predictors, additional conservation, oncology/drug/phenotype databases, protein domains. Descriptions and interpretation rules live only in this config and are NOT emitted into the payload.",
+        "inherits_from": "annotation_rules_strict.json"
+    },
+    "annotators": {
+        "base": {
+            "description": "Core variant annotation.",
+            "fields": {
+                "hugo":    {"description": "HUGO gene symbol."},
+                "so":      {"description": "Sequence Ontology term (short code)."},
+                "coding":  {"description": "Y if coding, N otherwise."},
+                "cchange": {"description": "HGVS c."},
+                "achange": {"description": "HGVS p."},
+                "exonno":  {"description": "Exon number affected."}
+            }
+        },
+
+        "gnomad4": {
+            "description": "gnomAD v4 allele frequencies.",
+            "fields": {
+                "af":     {"description": "Overall AF.",              "rules": {"round": {"sig_figs": 2}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"eq": 0, "label": "absent"},
+                        {"lt": 1e-4, "label": "ultra_rare"},
+                        {"lt": 0.01, "label": "rare"},
+                        {"lt": 0.05, "label": "low_frequency"},
+                        {"gte": 0.05, "label": "common"}]}}},
+                "af_afr": {"description": "African AF.",             "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_amr": {"description": "Latino AF.",              "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_eas": {"description": "East Asian AF.",          "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_nfe": {"description": "Non-Finnish European AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_sas": {"description": "South Asian AF.",         "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_asj": {"description": "Ashkenazi Jewish AF.",    "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_fin": {"description": "Finnish AF.",             "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "af_mid": {"description": "Middle Eastern AF.",      "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+        "allofus250k": {
+            "description": "NIH All of Us 250k aggregate frequencies (cross-check for gnomAD).",
+            "fields": {
+                "gvs_all_af":    {"description": "Overall AF.",  "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "gvs_max_af":    {"description": "Max subpop AF.","rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "gvs_max_subpop":{"description": "Subpop with max AF."}
+            }
+        },
+
+        "clinvar": {
+            "description": "ClinVar clinical significance.",
+            "fields": {
+                "sig":           {"description": "Significance."},
+                "rev_stat":      {"description": "Review status."},
+                "disease_names": {"description": "Diseases."},
+                "sig_conf":      {"description": "Conflict summary."},
+                "id":            {"description": "Variation ID."},
+                "onc_classification": {"description": "Somatic oncogenicity classification."}
+            }
+        },
+        "clinvar_acmg": {
+            "description": "PS1/PM5 helpers.",
+            "fields": {
+                "ps1_id": {},
+                "pm5_id": {}
+            }
+        },
+        "mitomap": {
+            "description": "MITOMAP mtDNA.",
+            "fields": {
+                "disease": {}, "status": {}, "score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}, "quartile": {}
+            }
+        },
+        "dbsnp": {"description": "dbSNP rsID.", "fields": {"rsid": {}}},
+
+        "revel": {
+            "description": "REVEL (missense pathogenicity).",
+            "fields": {
+                "score": {"rules": {"round": {"decimals": 3}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"lt": 0.183, "label": "benign_supporting"},
+                        {"lt": 0.644, "label": "uncertain"},
+                        {"lt": 0.773, "label": "pathogenic_supporting"},
+                        {"gte": 0.773, "label": "pathogenic_moderate"}]}}}
+            }
+        },
+        "alphamissense": {
+            "description": "AlphaMissense (DeepMind) missense pathogenicity.",
+            "fields": {
+                "am_pathogenicity": {"rules": {"round": {"decimals": 3}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"lt": 0.34,  "label": "likely_benign"},
+                        {"lt": 0.564, "label": "ambiguous"},
+                        {"gte": 0.564,"label": "likely_pathogenic"}]}}},
+                "am_class": {"description": "AlphaMissense class (B/A/P)."}
+            }
+        },
+        "esm1b": {
+            "description": "ESM1b protein language model pathogenicity.",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}, "prediction": {}}
+        },
+        "eve": {
+            "description": "EVE (Evolutionary model of Variant Effect).",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+        "varity_r": {
+            "description": "VARITY_R aggregator for missense.",
+            "fields": {"varity_r": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+        "clinpred": {
+            "description": "ClinPred aggregator.",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+        "metarnn": {
+            "description": "MetaRNN aggregator (RNN-based).",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}, "pred": {}}
+        },
+        "metalr": {
+            "description": "MetaLR aggregator.",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}, "pred": {}}
+        },
+        "metasvm": {
+            "description": "MetaSVM aggregator.",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}, "pred": {}}
+        },
+        "bayesdel": {
+            "description": "BayesDel aggregator.",
+            "fields": {
+                "bayesdel_addAF_score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "bayesdel_addAF_pred":  {}
+            }
+        },
+        "cadd": {
+            "description": "CADD combined annotation dependent depletion.",
+            "fields": {
+                "phred": {"rules": {"round": {"decimals": 1}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"lt": 15,  "label": "low"},
+                        {"lt": 20,  "label": "moderate"},
+                        {"lt": 30,  "label": "high"},
+                        {"gte": 30, "label": "very_high"}]}}}
+            }
+        },
+        "polyphen2": {
+            "description": "PolyPhen-2 missense predictor.",
+            "fields": {"hdiv_pred": {}, "hvar_pred": {}}
+        },
+        "sift": {
+            "description": "SIFT missense predictor.",
+            "fields": {"prediction": {}, "score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+        "mutationtaster": {
+            "description": "MutationTaster predictor.",
+            "fields": {"prediction": {}, "score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+        "vest": {
+            "description": "VEST functional impact predictor.",
+            "fields": {"score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+        "primateai": {
+            "description": "PrimateAI deep learning predictor.",
+            "fields": {
+                "primateai_score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "primateai_pred":  {}
+            }
+        },
+        "mutpred1": {
+            "description": "MutPred (protein-mechanism aware). mutpred_top5_mechanisms is intentionally disabled: in the SQLite export it is a raw JSON string duplicated across all transcripts (~4 KB/variant).",
+            "fields": {
+                "mutpred_general_score":    {"rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "mutpred_top5_mechanisms":  {"include": false}
+            }
+        },
+        "provean": {
+            "description": "PROVEAN predictor.",
+            "fields": {"score": {"rules": {"round": {"decimals": 2}, "missing": "NA"}}, "prediction": {}}
+        },
+        "aloft": {
+            "description": "ALoFT predictor for LoF variants.",
+            "fields": {"pred": {}, "conf": {}, "dominant": {}, "recessive": {}}
+        },
+        "dbscsnv": {
+            "description": "dbscSNV splicing predictor (ADA + RF).",
+            "fields": {
+                "ada_score": {"rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "rf_score":  {"rules": {"round": {"decimals": 3}, "missing": "NA"}}
+            }
+        },
+        "spliceai": {
+            "description": "SpliceAI splice delta scores.",
+            "fields": {
+                "ds_ag": {"rules": {"round": {"decimals": 2}, "missing": "NA"}},
+                "ds_al": {"rules": {"round": {"decimals": 2}, "missing": "NA"}},
+                "ds_dg": {"rules": {"round": {"decimals": 2}, "missing": "NA"}},
+                "ds_dl": {"rules": {"round": {"decimals": 2}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"lt": 0.2, "label": "no_splice_impact"},
+                        {"lt": 0.5, "label": "splice_supporting"},
+                        {"lt": 0.8, "label": "splice_moderate"},
+                        {"gte": 0.8,"label": "splice_strong"}]}}}
+            }
+        },
+
+        "phylop": {
+            "description": "phyloP conservation.",
+            "fields": {
+                "phylop100_vert": {"rules": {"round": {"decimals": 2}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"lt": 0, "label": "accelerated"},
+                        {"lt": 2, "label": "weakly_conserved"},
+                        {"lt": 7, "label": "conserved"},
+                        {"gte": 7,"label": "highly_conserved"}]}}},
+                "phylop470_mamm":   {"rules": {"round": {"decimals": 2}, "missing": "NA"}},
+                "phylop17_primate": {"rules": {"round": {"decimals": 2}, "missing": "NA"}}
+            }
+        },
+        "phastcons": {
+            "description": "phastCons conservation.",
+            "fields": {
+                "phastcons100_vert": {"rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "phastcons470_mamm": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}
+            }
+        },
+        "gerp": {
+            "description": "GERP++ RS.",
+            "fields": {"gerp_rs": {"rules": {"round": {"decimals": 2}, "missing": "NA"}}}
+        },
+        "siphy": {
+            "description": "SiPhy conservation (log-odds).",
+            "fields": {"logodds": {"rules": {"round": {"decimals": 2}, "missing": "NA"}}}
+        },
+        "linsight": {
+            "description": "LINSIGHT non-coding functional impact.",
+            "fields": {"value": {"rules": {"round": {"decimals": 3}, "missing": "NA"}}}
+        },
+
+        "omim":  {"description": "OMIM gene.", "fields": {"omim_id": {}}},
+        "civic": {"description": "CIViC clinical variant evidence.",
+            "fields": {"diseases": {}, "molecular_profile_score": {"rules": {"round": {"decimals": 1}, "missing": "NA"}}, "description": {}}},
+        "cosmic": {"description": "COSMIC somatic catalog.",
+            "fields": {"cosmic_id": {}, "variant_count": {}, "variant_count_tissue": {}}},
+        "cancer_hotspots": {"description": "Cancer Hotspots v2.", "fields": {"samples": {}}},
+        "cancer_genome_interpreter": {"description": "Cancer Genome Interpreter therapy response.",
+            "fields": {"resistant": {}, "responsive": {}}},
+
+        "pharmgkb": {"description": "PharmGKB drug associations.",
+            "fields": {"chemicals": {}, "pheno_cat": {}, "drug_assoc": {}}},
+        "cardioboost": {"description": "CardioBoost cardiac disease predictor.",
+            "fields": {
+                "cardiomyopathy": {"rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "arrhythmias":    {"rules": {"round": {"decimals": 3}, "missing": "NA"}}
+            }},
+
+        "gwas_catalog": {"description": "GWAS catalog associations.",
+            "fields": {"disease": {}, "or_beta": {"rules": {"round": {"decimals": 2}, "missing": "NA"}}, "pval": {"rules": {"sig_figs": 2, "missing": "NA"}}, "risk_allele": {}}},
+        "grasp": {"description": "GRASP GWAS.", "fields": {"phenotype": {}}},
+        "denovo": {"description": "de novo variant reports.",
+            "fields": {"PrimaryPhenotype": {}, "Validation": {}}},
+
+        "swissprot_domains": {"description": "Swiss-Prot protein features.",
+            "fields": {"domain": {}, "topo": {}, "motif": {}, "transmem": {}, "peptide": {}, "repeat": {}}},
+        "interpro": {"description": "InterPro domain.", "fields": {"domain": {}}},
+        "uniprot_domain": {"description": "UniProt domain name.", "fields": {"domain": {}}},
+
+        "encode_tfbs": {"description": "ENCODE TF binding sites.", "fields": {"factor": {}}},
+        "ensembl_regulatory_build": {"description": "Ensembl regulatory feature.", "fields": {"region": {}}},
+        "ccre_screen": {"description": "ENCODE cCRE SCREEN.", "fields": {"acc_e": {}, "_group": {}, "bound": {}}},
+
+        "thousandgenomes": {
+            "description": "1000 Genomes Phase 3 allele frequencies (cross-check for gnomAD).",
+            "fields": {
+                "af":     {"description": "Overall AF.",        "rules": {"round": {"sig_figs": 2}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"eq": 0, "label": "absent"},
+                        {"lt": 1e-4, "label": "ultra_rare"},
+                        {"lt": 0.01, "label": "rare"},
+                        {"lt": 0.05, "label": "low_frequency"},
+                        {"gte": 0.05, "label": "common"}]}}},
+                "afr_af": {"description": "African AF.",        "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "amr_af": {"description": "Ad Mixed American AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "eas_af": {"description": "East Asian AF.",     "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "eur_af": {"description": "European AF.",       "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "sas_af": {"description": "South Asian AF.",    "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+
+        "alfa": {
+            "description": "NCBI ALFA aggregate allele frequencies (dbSNP-based, all submitters).",
+            "fields": {
+                "total_freq": {"description": "Total AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"eq": 0, "label": "absent"},
+                        {"lt": 1e-4, "label": "ultra_rare"},
+                        {"lt": 0.01, "label": "rare"},
+                        {"lt": 0.05, "label": "low_frequency"},
+                        {"gte": 0.05, "label": "common"}]}}}
+            }
+        },
+        "alfa_african": {
+            "description": "NCBI ALFA African subpopulations.",
+            "fields": {
+                "african_freq":  {"description": "African AF.",          "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "american_freq": {"description": "African American AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "others_freq":   {"description": "African other AF.",    "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+        "alfa_asian": {
+            "description": "NCBI ALFA Asian subpopulations.",
+            "fields": {
+                "asian_freq": {"description": "Asian combined AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "east_freq":  {"description": "East Asian AF.",     "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "south_freq": {"description": "South Asian AF.",    "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+        "alfa_european": {
+            "description": "NCBI ALFA European subpopulation.",
+            "fields": {
+                "european_freq": {"description": "European AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+        "alfa_latin_american": {
+            "description": "NCBI ALFA Latin American subpopulations.",
+            "fields": {
+                "latin1_freq": {"description": "Latin American 1 (Caribbean/Central) AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}},
+                "latin2_freq": {"description": "Latin American 2 (Mexican/South) AF.",    "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+        "alfa_other": {
+            "description": "NCBI ALFA other populations.",
+            "fields": {
+                "other_freq": {"description": "Other AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA"}}
+            }
+        },
+
+        "regeneron": {
+            "description": "Regeneron Genetics Center DiscovEHR cohort allele frequency (cross-check for gnomAD).",
+            "fields": {
+                "ALL_AF": {"description": "Overall AF.", "rules": {"round": {"sig_figs": 2}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"eq": 0, "label": "absent"},
+                        {"lt": 1e-4, "label": "ultra_rare"},
+                        {"lt": 0.01, "label": "rare"},
+                        {"lt": 0.05, "label": "low_frequency"},
+                        {"gte": 0.05, "label": "common"}]}}}
+            }
+        },
+
+        "ditto": {
+            "description": "DITTO deep learning missense pathogenicity predictor (0–1, higher = more pathogenic).",
+            "fields": {
+                "score": {"rules": {"round": {"decimals": 3}, "missing": "NA",
+                    "interpret": {"mode": "append", "ranges": [
+                        {"lt": 0.5,  "label": "benign_supporting"},
+                        {"gte": 0.5, "label": "pathogenic_supporting"}]}}}
+            }
+        },
+
+        "clingen": {
+            "description": "ClinGen gene-disease validity curation (gene-level, from gene table).",
+            "fields": {
+                "disease":        {"description": "Curated disease name."},
+                "classification": {"description": "Gene-disease validity: Definitive / Strong / Moderate / Limited / No Reported Evidence / Disputed / Refuted."},
+                "mondo":          {"description": "MONDO disease identifier."}
+            }
+        },
+        "gnomad_gene": {
+            "description": "gnomAD v2 gene-level constraint scores (gene-level, from gene table).",
+            "fields": {
+                "oe_lof": {"description": "Observed/expected LoF ratio (lower = more LoF-intolerant).",
+                    "rules": {"round": {"decimals": 3}, "missing": "NA",
+                        "interpret": {"mode": "append", "ranges": [
+                            {"lt": 0.35, "label": "lof_intolerant"},
+                            {"lt": 0.6,  "label": "moderate_lof_constraint"},
+                            {"gte": 0.6, "label": "lof_tolerant"}]}}},
+                "pLI":    {"description": "Probability of LoF intolerance (pLI ≥ 0.9 → likely haploinsufficient).",
+                    "rules": {"round": {"sig_figs": 2}, "missing": "NA",
+                        "interpret": {"mode": "append", "ranges": [
+                            {"gte": 0.9, "label": "likely_haploinsufficient"},
+                            {"gte": 0.5, "label": "possibly_haploinsufficient"},
+                            {"lt": 0.5,  "label": "likely_tolerant"}]}}},
+                "oe_mis": {"description": "Observed/expected missense ratio (lower = more missense-constrained).",
+                    "rules": {"round": {"decimals": 3}, "missing": "NA"}},
+                "mis_z":  {"description": "Missense Z-score (higher = more missense-constrained).",
+                    "rules": {"round": {"decimals": 3}, "missing": "NA"}}
+            }
+        },
+        "cgd": {
+            "description": "Clinical Genomic Database inheritance mode and associated condition (gene-level, from gene table).",
+            "fields": {
+                "inheritance": {"description": "Inheritance mode (AD, AR, XL, XLR, XLD, etc.)."},
+                "condition":   {"description": "Associated genetic condition name."}
+            }
+        },
+        "ncbigene": {
+            "description": "NCBI Gene functional summary (gene-level, from gene table).",
+            "fields": {
+                "ncbi_desc": {"description": "Gene function summary from RefSeq."}
+            }
+        }
+    }
+}

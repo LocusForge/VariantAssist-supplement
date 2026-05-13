@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "variant_summary",
+    "phenotype_associations",
+    "overall_interpretation",
+    "limitations",
+    "additional_notes"
+  ],
+  "properties": {
+    "variant_summary": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 1500,
+      "description": "Brief (<= 200 words) plain-language reasoning scratchpad. Describe what the variant is, its predicted consequence, the overall direction the evidence points (benign / uncertain / pathogenic), and any notable conflicts. Do NOT list ACMG criterion codes here; that is done in phenotype_associations."
+    },
+    "phenotype_associations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phenotype",
+          "criteria_met"
+        ],
+        "properties": {
+          "phenotype": {
+            "type": "string",
+            "description": "Specific disease or phenotype, or 'Overall Assessment' if no specific phenotype is supported."
+          },
+          "criteria_met": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "criterion",
+                "justification"
+              ],
+              "properties": {
+                "criterion": {
+                  "type": "string",
+                  "description": "ACMG/AMP criterion code (e.g. PVS1, PM2, PP3, BA1, BP4)."
+                },
+                "justification": {
+                  "type": "string",
+                  "description": "Detailed, evidence-based rationale. Cite which annotation signals support the criterion using qualitative labels (e.g. 'ultra_rare in gnomAD', 'REVEL pathogenic_moderate', 'splice_strong SpliceAI signal'). Do not repeat numeric values. Do not repeat gene name or HGVS (available in the input). State assumptions explicitly."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "overall_interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "confidence_level",
+        "evidence_basis"
+      ],
+      "properties": {
+        "classification": {
+          "type": "string",
+          "enum": [
+            "Pathogenic",
+            "Likely pathogenic",
+            "Variant of Uncertain Significance (VUS)",
+            "Likely benign",
+            "Benign"
+          ]
+        },
+        "confidence_level": {
+          "type": "string",
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ]
+        },
+        "evidence_basis": {
+          "type": "string",
+          "enum": [
+            "annotation_only",
+            "annotation_and_prior_knowledge"
+          ],
+          "description": "annotation_only: classification is supported strictly by the provided annotation payload. annotation_and_prior_knowledge: at least one applied criterion required model prior knowledge (e.g. gene-level LoF mechanism for PVS1) beyond what the payload states."
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Factors limiting certainty: sparse or missing data, conflicting predictors, reliance on prior knowledge, missing functional or population data, etc."
+      }
+    },
+    "additional_notes": {
+      "type": "string",
+      "nullable": true,
+      "description": "Brief scientific note with any additional context not captured in criteria justifications (e.g. conservation detail, predicted mechanism, protein domain). Null if nothing to add."
+    }
+  }
+}
